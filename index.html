@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Модель «хищник — жертва»</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #1a2832;
+      background: #f3f6f7;
+    }
+    body { margin: 0; }
+    main { max-width: 1280px; margin: auto; padding: clamp(16px, 3vw, 40px); }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: clamp(26px, 4vw, 40px); margin: 0 0 20px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    fieldset, section {
+      min-width: 0;
+      margin: 0;
+      padding: 16px;
+      border: 1px solid #ccd7dd;
+      border-radius: 8px;
+      background: #fff;
+    }
+    legend { font-weight: 700; padding: 0 6px; }
+    .parameters, .panels { display: grid; gap: 12px; }
+    .parameters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+    .panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); }
+    label { display: grid; grid-template-rows: 1fr auto; gap: 4px; font-size: 14px; }
+    input, button { font: inherit; color: inherit; }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid #82949f;
+      border-radius: 4px;
+    }
+    input:disabled { background: #f3f6f7; opacity: 1; }
+    button { padding: 6px 14px; border: 1px solid #82949f; border-radius: 4px; background: #fff; }
+    button[type="submit"] { color: #fff; background: #27506b; border-color: #27506b; }
+    button:disabled { opacity: .5; }
+    :focus-visible { outline: 3px solid #2585ab; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+    #status { min-height: 1.5em; margin: 8px 0 12px; }
+    canvas { display: block; width: 100%; height: auto; box-sizing: border-box; }
+    #field { border: 1px solid #ccd7dd; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 8px; font-weight: 600; }
+    .prey { color: #185b99; }
+    .predator { color: #aa331e; }
+  </style>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Модель «хищник — жертва»</h1>
+    <form id="controls">
+      <fieldset id="parameters">
+        <legend>Параметры модели</legend>
+        <div class="parameters">
+          <label>Начальное число жертв
+            <input name="preyCount" type="number" min="0" max="500" step="1" value="200" required>
+          </label>
+          <label>Начальное число хищников
+            <input name="predatorCount" type="number" min="0" max="500"
+                   step="1" value="50" required>
+          </label>
+          <label>Вероятность размножения жертв, %
+            <input name="preyBirth" type="number" min="0" max="100" step="any" value="5" required>
+          </label>
+          <label>Вероятность размножения хищников, %
+            <input name="predatorBirth" type="number" min="0" max="100"
+                   step="any" value="4" required>
+          </label>
+          <label>Предел выживания без пищи, шагов
+            <input name="hungerLimit" type="number" min="1" step="1" value="200" required>
+          </label>
+          <label>Радиус зрения жертв, клеток
+            <input name="preyVision" type="number" min="0" step="any" value="2" required>
+          </label>
+          <label>Радиус зрения хищников, клеток
+            <input name="predatorVision" type="number" min="0" step="any" value="10" required>
+          </label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="start" type="submit">Запуск</button>
+        <button id="pause" type="button" disabled>Пауза</button>
+        <button id="reset" type="button" disabled>Сброс</button>
+      </div>
+      <p id="status" role="status">Задайте параметры и запустите модель.</p>
+    </form>
+    <div class="panels">
+      <section aria-labelledby="field-heading">
+        <h2 id="field-heading">Поле модели</h2>
+        <canvas id="field" width="600" height="600"
+                aria-label="Расположение животных на поле"></canvas>
+      </section>
+      <section aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Динамика численности</h2>
+        <p class="legend">
+          <span class="prey">Жертвы <span id="prey-total">—</span></span>
+          <span class="predator">Хищники <span id="predator-total">—</span></span>
+        </p>
+        <canvas id="chart" width="600" height="420"
+                aria-label="График численности по шагам"></canvas>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
